@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { useScannerStore } from "@/store/useScannerStore";
+import type { AppInfo } from "@/types";
 import { isAppBundle, extractAppName } from "@/utils";
 import { parseMockAppInfo } from "@/utils/mockData";
 
 interface UseDragDropOptions {
-  onAppDropped?: (appName: string) => void;
+  onAppDropped?: (appInfo: AppInfo) => void;
 }
 
 export const useDragDrop = (options: UseDragDropOptions = {}) => {
@@ -51,7 +52,6 @@ export const useDragDrop = (options: UseDragDropOptions = {}) => {
       dragCounter.current = 0;
 
       const files = Array.from(e.dataTransfer.files || []);
-      const items = Array.from(e.dataTransfer.items || []);
 
       if (files.length === 0) {
         setScanState("idle");
@@ -70,13 +70,11 @@ export const useDragDrop = (options: UseDragDropOptions = {}) => {
       reset();
       setScanState("parsing");
 
-      const appName = extractAppName(fileName);
-
       try {
         const appInfo = parseMockAppInfo(fileName);
         setAppInfo(appInfo);
         setScanState("scanning");
-        options.onAppDropped?.(appName);
+        options.onAppDropped?.(appInfo);
       } catch (error) {
         console.error("Failed to parse app info:", error);
         setScanState("error");

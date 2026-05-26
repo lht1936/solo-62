@@ -36,20 +36,20 @@ export const useScanner = () => {
     toggleAllFiles,
   } = useScannerStore();
 
-  const startScan = useCallback(async () => {
-    const currentAppInfo = useScannerStore.getState().appInfo;
+  const startScan = useCallback(async (appInfoToScan?: AppInfo) => {
+    const currentAppInfo = appInfoToScan || useScannerStore.getState().appInfo;
     if (!currentAppInfo) return;
 
     setScanState("scanning");
 
-    const categoryKeys = CATEGORY_CONFIGS.map((c) => c.key);
+    const categoryKeys = CATEGORY_CONFIGS.map((c) => c.key) as CategoryType[];
 
     for (let i = 0; i < categoryKeys.length; i++) {
       const category = categoryKeys[i];
       setCategoryScanning(category, true);
       setCategoryProgress(category, 0);
 
-      for (let p = 0; p <= 100; p += 20) {
+      for (let p = 20; p <= 100; p += 20) {
         await delay(150);
         setCategoryProgress(category, p);
       }

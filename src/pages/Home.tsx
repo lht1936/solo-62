@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useMemo, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { DropZone } from "@/components/DropZone";
 import { AppInfoCard } from "@/components/AppInfoCard";
@@ -7,7 +7,7 @@ import { ActionBar } from "@/components/ActionBar";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { useDragDrop } from "@/hooks/useDragDrop";
 import { useScanner } from "@/hooks/useScanner";
-import { CATEGORY_CONFIGS, CategoryType } from "@/types";
+import { CATEGORY_CONFIGS, CategoryType, AppInfo } from "@/types";
 import { getRandomMockApp } from "@/utils/mockData";
 import { useScannerStore } from "@/store/useScannerStore";
 
@@ -40,10 +40,12 @@ export default function Home() {
   const setAppInfo = useScannerStore((state) => state.setAppInfo);
   const setScanState = useScannerStore((state) => state.setScanState);
 
+  const handleAppDropped = useCallback((droppedAppInfo: AppInfo) => {
+    startScan(droppedAppInfo);
+  }, [startScan]);
+
   const { isDragOver, getDragDropProps } = useDragDrop({
-    onAppDropped: () => {
-      startScan();
-    },
+    onAppDropped: handleAppDropped,
   });
 
   const handleDemoClick = () => {
@@ -52,21 +54,9 @@ export default function Home() {
     setTimeout(() => {
       const mockApp = getRandomMockApp();
       setAppInfo(mockApp);
-      setScanState("scanning");
-      startScan();
+      startScan(mockApp);
     }, 500);
   };
-
-  useEffect(() => {
-    if (scanState === "scanning" && appInfo) {
-      const hasAnyFiles = Object.values(categories).some(
-        (cat) => cat.files.length > 0
-      );
-      if (!hasAnyFiles) {
-        startScan();
-      }
-    }
-  }, [scanState, appInfo, categories, startScan]);
 
   const totalFiles = getTotalFiles();
   const totalSize = getTotalSize();
